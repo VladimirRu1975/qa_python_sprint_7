@@ -34,3 +34,14 @@ def get_orders_list(params=None):
     """Отправляет GET-запрос на получение списка заказов."""
     return requests.get(f"{BASE_URL}/orders", params=params)
 
+
+def accept_order(order_id, courier_id):
+    """Отправляет PUT-запрос на принятие заказа."""
+    params = {"courierId": courier_id} if courier_id is not None else {}
+    return requests.put(f"{BASE_URL}/orders/accept/{order_id}", params=params)
+
+
+def get_order_by_track(track):
+    """Отправляет GET-запрос на получение заказа по треку."""
+    return requests.get(f"{BASE_URL}/orders/track", params={"t": track})
+
