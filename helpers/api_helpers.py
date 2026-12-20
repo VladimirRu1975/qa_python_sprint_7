@@ -1,8 +1,7 @@
 import requests
 import random
 import string
-
-BASE_URL = "https://qa-scooter.praktikum-services.ru/api/v1"
+from helpers.constants import BASE_URL
 
 
 def generate_random_string(length):
@@ -34,3 +33,4 @@ def create_order(payload):
 def get_orders_list(params=None):
     """Отправляет GET-запрос на получение списка заказов."""
     return requests.get(f"{BASE_URL}/orders", params=params)
+
