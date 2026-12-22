@@ -25,7 +25,8 @@ def courier():
     }
 
     response = register_courier(payload)
-    assert response.status_code == 201, f"Не удалось создать курьера: {response.text}"
+    if response.status_code != 201:
+        pytest.fail(f"Не удалось создать курьера: {response.text}")
 
     login_response = login_courier({"login": login, "password": password})
     courier_id = login_response.json().get("id")
@@ -59,14 +60,16 @@ def order():
     }
 
     response = create_order(payload)
-    assert response.status_code == 201, f"Не удалось создать заказ: {response.text}"
+    if response.status_code != 201:
+        pytest.fail(f"Не удалось создать заказ: {response.text}")
 
     track = response.json().get("track")
-    assert track is not None, "В ответе нет track"
+    if track is None:
+        pytest.fail("В ответе нет track")
 
-    # Получаем id заказа по track
     track_response = get_order_by_track(track)
-    assert track_response.status_code == 200, f"Не удалось получить заказ по track: {track_response.text}"
+    if track_response.status_code != 200:
+        pytest.fail(f"Не удалось получить заказ по track: {track_response.text}")
 
     order_id = track_response.json().get("order", {}).get("id")
 
@@ -75,6 +78,23 @@ def order():
     if track:
         try:
             requests.put(f"{BASE_URL}/orders/cancel", params={"track": track})
+        except Exception:
+            pass
+
+
+@pytest.fixture
+def cleanup_courier():
+    """Фикстура для удаления курьера, созданного в тесте."""
+    courier_ids = []
+
+    def add_courier(courier_id):
+        courier_ids.append(courier_id)
+
+    yield add_courier
+
+    for courier_id in courier_ids:
+        try:
+            delete_courier(courier_id)
         except Exception:
             pass
         

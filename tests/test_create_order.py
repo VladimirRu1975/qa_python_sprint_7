@@ -23,12 +23,11 @@ class TestCreateOrder:
             "rentTime": 5,
             "deliveryDate": "2025-06-06",
             "comment": "Saske, come back to Konoha",
+            "color": colors  # Без if: всегда передаём color
         }
-        if colors:
-            payload["color"] = colors
 
         response = create_order(payload)
-        
+
         assert response.status_code == 201
         assert "track" in response.json()
         
