@@ -84,17 +84,20 @@ def order():
 
 @pytest.fixture
 def cleanup_courier():
-    """Фикстура для удаления курьера, созданного в тесте."""
-    courier_ids = []
+    """Фикстура для удаления курьера по логину и паролю."""
+    couriers = []
 
-    def add_courier(courier_id):
-        courier_ids.append(courier_id)
+    def add(login, password):
+        couriers.append((login, password))
 
-    yield add_courier
+    yield add
 
-    for courier_id in courier_ids:
+    for login, password in couriers:
         try:
-            delete_courier(courier_id)
+            login_response = login_courier({"login": login, "password": password})
+            courier_id = login_response.json().get("id")
+            if courier_id:
+                delete_courier(courier_id)
         except Exception:
             pass
         
